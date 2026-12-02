@@ -1118,38 +1118,6 @@ export default function App() {
             ))}
           </div>
 
-          {/* ── Affiliate: Holzfeuchtemessgerät ── */}
-          <div className="affiliate-card" style={{ marginTop: 32 }}>
-            <div className="affiliate-label">Werbung</div>
-            <div className="affiliate-inner">
-              <div className="affiliate-icon" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                  <rect x="9" y="2" width="6" height="3" rx="1" fill="currentColor" opacity=".3"/>
-                  <rect x="10.5" y="4" width="3" height="14" rx="1.5" fill="currentColor" opacity=".15"/>
-                  <circle cx="12" cy="18" r="4" stroke="currentColor" strokeWidth="1.5"/>
-                  <line x1="12" y1="16" x2="12" y2="18.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                  <line x1="12" y1="18.5" x2="13.5" y2="18.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-                </svg>
-              </div>
-              <div className="affiliate-body">
-                <div className="affiliate-title">Holzfeuchte selbst messen</div>
-                <div className="affiliate-text">
-                  Ein Feuchtemessgerät kostet €15–40 und zeigt sofort, ob Ihr Holz wirklich ofenfertig ist.
-                  Spart Feinstaub, Teer und bares Geld beim nächsten Einkauf.
-                </div>
-              </div>
-              <a
-                className="affiliate-btn"
-                href="https://www.amazon.de/s?k=holzfeuchtemessger%C3%A4t&tag=DEIN-AFFILIATE-ID-21"
-                target="_blank"
-                rel="noopener noreferrer sponsored"
-                aria-label="Holzfeuchtemessgeräte auf Amazon ansehen (Affiliate-Link, öffnet in neuem Tab)"
-              >
-                Auf Amazon ansehen
-              </a>
-            </div>
-          </div>
-
         </div>
 
         {/* ══════════ TAB: LIEFERANTEN ══════════ */}
@@ -1338,7 +1306,7 @@ export default function App() {
                 <button type="button" className="btn-ghost" onClick={closeModal}>Abbrechen</button>
                 <button
                   type="submit"
-                  className="affiliate-btn"
+                  className="btn-primary"
                   disabled={formState === "sending"}
                   style={{ opacity: formState === "sending" ? 0.6 : 1 }}
                 >
@@ -1362,12 +1330,6 @@ export default function App() {
             <h3>Kontakt</h3>
             <p>
               E-Mail: <a href="mailto:hallo@holzpreisvergleich.de">hallo@holzpreisvergleich.de</a>
-            </p>
-            <h3>Hinweis zu Affiliate-Links</h3>
-            <p>
-              Diese Website enthält Affiliate-Links zum Amazon Partnerprogramm. Als Amazon-Partner
-              verdiene ich an qualifizierten Käufen eine Provision. Der Kaufpreis für Sie ändert
-              sich dadurch nicht. Affiliate-Links sind als „Werbung" gekennzeichnet.
             </p>
             <h3>Haftung für Inhalte</h3>
             <p>
@@ -1399,8 +1361,8 @@ export default function App() {
             </p>
             <h3>3. Reichweitenmessung mit Umami</h3>
             <p>
-              Zur Reichweitenmessung nutzt diese Website die Analyse-Software <strong>Umami</strong> unter
-              analytics.withphil.de. Beim Seitenaufruf werden unter anderem aufgerufene Seite, Referrer,
+              Zur Reichweitenmessung nutzt diese Website die Analyse-Software <strong>Umami</strong>. Sie läuft
+              auf einem selbst betriebenen Server unter analytics.withphil.de. Beim Seitenaufruf werden unter anderem aufgerufene Seite, Referrer,
               Browser, Betriebssystem, Gerätetyp, Bildschirmgröße, Sprache und Herkunftsland erfasst.
               Die IP-Adresse wird dabei verarbeitet, aber nicht gespeichert. Cookies werden nicht gesetzt.
               Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Interesse an der Verbesserung des Angebots).
@@ -1412,24 +1374,18 @@ export default function App() {
               übermittelt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragsanbahnung).
               Weitere Informationen: <a href="https://formspree.io/legal/privacy-policy" target="_blank" rel="noopener noreferrer">formspree.io/legal/privacy-policy</a>
             </p>
-            <h3>5. Affiliate-Links (Amazon)</h3>
-            <p>
-              Diese Website nimmt am Amazon Partnerprogramm teil. Beim Klick auf Affiliate-Links
-              werden Sie zu Amazon weitergeleitet. Amazon kann dabei Cookies setzen. Nähere
-              Informationen finden Sie in der Datenschutzerklärung von Amazon.
-            </p>
-            <h3>6. Externe Links (Lieferanten)</h3>
+            <h3>5. Externe Links (Lieferanten)</h3>
             <p>
               Die verlinkten Lieferanten-Websites sind eigenverantwortliche Angebote Dritter.
               Deren Datenschutzerklärungen gelten beim Besuch dieser Seiten.
             </p>
-            <h3>7. Hosting</h3>
+            <h3>6. Hosting</h3>
             <p>
               Die Website wird bei <strong>GitHub Pages</strong> (GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA) gehostet. Beim Aufruf der Seite wird Ihre
               IP-Adresse im Rahmen der technischen Notwendigkeit verarbeitet und in Server-Logs
               gespeichert (Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO).
             </p>
-            <h3>8. Ihre Rechte</h3>
+            <h3>7. Ihre Rechte</h3>
             <p>
               Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der
               Verarbeitung Ihrer personenbezogenen Daten sowie das Recht auf Datenübertragbarkeit.

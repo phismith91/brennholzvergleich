@@ -84,7 +84,6 @@ seo/                 # SEO-Strategie-Dokumente
 
 ## Monetarisierung
 
-- **Affiliate** — Holzfeuchtemessgerät (Amazon Partnerprogramm) im Emissionen-Tab
 - **Featured Listings** — Bezahlte Lieferanten-Einträge via Airtable (`featured: true`)
 - **Ko-fi** — [buymeacoffee.com/philsmith91](https://buymeacoffee.com/philsmith91)
 
