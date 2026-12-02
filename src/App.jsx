@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import './App.css';
-import { HOLZARTEN, FEUCHTE, berechneErgebnisse } from './calc.js';
+import { HOLZARTEN, FEUCHTE, BEISPIEL, berechneErgebnisse } from './calc.js';
 
 // ─── Daten ────────────────────────────────────────────────────────────────────
 
@@ -10,10 +10,14 @@ const HOLZARTEN_DETAILSEITEN = ["buche", "eiche", "birke", "fichte"];
 // ponytail: "lieferanten" Tab pausiert (kein Live-Angebot), Panel-Code bleibt für Reaktivierung
 const TAB_IDS = ["rechner", "holzarten", "emissionen"];
 const TABS = [
-  { id: "rechner",     icon: "≡", label: "Angebote vergleichen" },
-  { id: "holzarten",   icon: "◈", label: "Holzarten & Heizwerte" },
-  { id: "emissionen",  icon: "◉", label: "Emissionen & Klima" },
+  { id: "rechner",     label: "Angebote vergleichen" },
+  { id: "holzarten",   label: "Holzarten & Heizwerte" },
+  { id: "emissionen",  label: "Emissionen & Klima" },
 ];
+
+const BEISPIEL_TEXT = ["420 € für 3 Raummeter Buche", "185 € für 1 Festmeter Eiche", "270 € für 6 Schüttraummeter Fichte"];
+const BEISPIEL_ERGEBNIS = berechneErgebnisse(BEISPIEL, { rm: "1.4", srm: "2.0" });
+const BEISPIEL_MIN = Math.min(...BEISPIEL_ERGEBNIS.map(r => r.perFm));
 
 // ─── Lieferanten ──────────────────────────────────────────────────────────────
 // featured: true = bezahlter Eintrag (sichtbar zuerst, mit Hervorhebung)
@@ -288,9 +292,9 @@ function PositionBlock({ pos, posIdx, offerId, canRemove, onUpdate, onRemove }) 
             {Object.entries(FEUCHTE).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </select>
           <div className={`field-hint${pos.feuchte !== "ofenfertig" ? " field-hint--warn" : ""}`}>
-            Korrekturfaktor ×{feuchte.faktor.toFixed(2)}
+            Korrekturfaktor ×{fmt(feuchte.faktor)}
             {pos.feuchte !== "ofenfertig"
-              ? ` → ${Math.round((1 - feuchte.faktor) * 100)} % weniger Heizenergie`
+              ? `, ${Math.round((1 - feuchte.faktor) * 100)} % weniger Heizenergie`
               : " – voller Heizwert (Referenz)"}
           </div>
         </div>
@@ -465,8 +469,8 @@ export default function App() {
         <div className="inner header-inner">
           <div className="logo-mark" aria-hidden="true">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2C9 5.5 7 8 7 11a5 5 0 0010 0c0-3-2-5.5-5-9z" fill="white" fillOpacity=".9"/>
-              <path d="M12 10c-1 2-2 3-2 4.5a2 2 0 004 0C14 13 13 12 12 10z" fill="white" fillOpacity=".5"/>
+              <path d="M12 2C9 5.5 7 8 7 11a5 5 0 0010 0c0-3-2-5.5-5-9z" fill="currentColor" fillOpacity=".9"/>
+              <path d="M12 10c-1 2-2 3-2 4.5a2 2 0 004 0C14 13 13 12 12 10z" fill="currentColor" fillOpacity=".5"/>
             </svg>
           </div>
           <div>
@@ -476,26 +480,12 @@ export default function App() {
         </div>
       </header>
 
-      {/* ── Hero ── */}
+      {/* ── Einführung ── */}
       <section className="hero" aria-label="Einführung">
         <div className="inner hero-inner">
-          <div className="hero-text">
-            <h1 className="hero-h1">Brennholz im Herbst fair vergleichen</h1>
-            <p className="hero-sub">
-              Vor dem Winter noch schnell Angebote checken: Preis, Menge und Holzart eintragen —
-              wir zeigen den echten Preis pro Festmeter und pro Kilowattstunde.
-            </p>
-            <a className="hero-cta" href="#tabs">Jetzt vergleichen ↓</a>
-            <div className="hero-trust">
-              <span>✓ Kostenlos</span><span>✓ Kein Login</span><span>✓ Kein Tracking</span>
-            </div>
-          </div>
-          <div className="hero-demo" aria-label="Beispiel: drei Angebote in unterschiedlichen Einheiten, normalisiert auf Preis pro Festmeter. Das teuerste Angebot auf dem Zettel ist nach der Umrechnung das günstigste.">
-            <div className="hero-demo-row"><span>420 € · 3 Raummeter Buche</span><span className="hero-demo-result">196 €/fm</span></div>
-            <div className="hero-demo-row"><span>185 € · 1 Festmeter Eiche</span><span className="hero-demo-result">185 €/fm</span></div>
-            <div className="hero-demo-row"><span>270 € · 6 Schüttraummeter Fichte</span><span className="hero-demo-result hero-demo-win">90 €/fm</span></div>
-            <div className="hero-demo-payoff">Der teuerste Zettel war der günstigste Kauf.</div>
-          </div>
+          <h1 className="hero-h1">Brennholz im Herbst fair vergleichen</h1>
+          <p className="hero-sub">Preis, Menge und Holzart eintragen. Der Rechner zeigt den Preis pro Festmeter und Kilowattstunde.</p>
+          <p className="hero-trust">Kostenlos, ohne Login, ohne Cookies</p>
         </div>
       </section>
 
@@ -514,7 +504,7 @@ export default function App() {
               role="tab"
               tabIndex={tab === t.id ? 0 : -1}
             >
-              <span aria-hidden="true">{t.icon}</span> {t.label}
+              {t.label}
             </button>
           ))}
         </div>
@@ -525,22 +515,13 @@ export default function App() {
         {/* ══════════ TAB: RECHNER ══════════ */}
         <div id="panel-rechner" role="tabpanel" aria-labelledby="tab-rechner" hidden={tab !== "rechner"}>
 
-          <div className="callout" role="note" style={{ marginBottom: 20 }}>
-            <span aria-hidden="true" style={{ fontSize: 14, color: "var(--larch)", fontWeight: 700, flexShrink: 0, marginTop: 1 }}>i</span>
-            <span>
-              Alle Angebote werden auf <strong>€&thinsp;/&thinsp;Festmeter</strong> normalisiert – inklusive Lieferkosten.
-              Jedes Angebot kann bis zu zwei Holzarten (Positionen) mit eigener Menge, Preis und Trockenheit enthalten.
-              Mit Holzart-Angabe erscheint auch der Vergleich nach <strong>€&thinsp;/&thinsp;kWh</strong>.
-            </span>
-          </div>
-
           {/* Angebotskarten */}
-          <div className="offers-grid" role="list">
+          <div className={`offers-grid${offers.length === 1 ? " offers-grid--solo" : ""}`}>
             {offers.map((offer, idx) => {
               const res = results.find(r => r.id === offer.id);
               const isMixed = offer.positionen.length > 1;
               return (
-                <article key={offer.id} className="card" role="listitem" aria-label={`Angebot ${idx + 1}`} style={{ padding: 18 }}>
+                <article key={offer.id} className="card offer-card" aria-label={`Angebot ${idx + 1}`}>
 
                   {/* Kopfzeile */}
                   <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 14 }}>
@@ -613,9 +594,9 @@ export default function App() {
                   {res?.ok && (
                     <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <div style={{ fontSize: 12, color: "var(--ink3)" }}>
-                        {fmt(res.totalFm, 2)} fm · {fmtE(res.totalPreis)}
+                        {fmt(res.totalFm, 2)} fm für {fmtE(res.totalPreis)}
                       </div>
-                      <div style={{ fontFamily: "var(--mono)", fontWeight: 700, fontSize: 15, color: res.perFm === minPerFm ? "var(--larch)" : "var(--ink)" }}>
+                      <div style={{ fontFamily: "var(--mono)", fontWeight: 600, fontSize: 15, color: res.perFm === minPerFm ? "var(--larch-d)" : "var(--ink)" }}>
                         {fmtE(res.perFm)}<span style={{ fontSize: 11, fontWeight: 500, color: "var(--ink3)" }}>/fm</span>
                       </div>
                     </div>
@@ -623,6 +604,21 @@ export default function App() {
                 </article>
               );
             })}
+            {offers.length === 1 && (
+              <aside className="beispiel" aria-labelledby="beispiel-titel">
+                <h2 id="beispiel-titel" className="beispiel-titel">Beispiel: drei Angebote, drei Einheiten</h2>
+                <ul className="beispiel-liste">
+                  {BEISPIEL_ERGEBNIS.map((r, i) => (
+                    <li key={r.id} className="beispiel-zeile">
+                      <span>{BEISPIEL_TEXT[i]}</span>
+                      <span className={`beispiel-wert${r.perFm === BEISPIEL_MIN ? " beispiel-wert--best" : ""}`}>{Math.round(r.perFm)} €/fm</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="beispiel-fazit">Der kleinste Betrag ist pro Festmeter mehr als doppelt so teuer wie die Fichte.</p>
+                <p className="beispiel-hinweis">Alle Preise werden auf € pro Festmeter umgerechnet, inklusive Lieferkosten. Mit Holzart erscheint auch der Preis pro kWh.</p>
+              </aside>
+            )}
           </div>
 
           {/* Aktionszeile */}
@@ -650,7 +646,7 @@ export default function App() {
             </button>
             {sorted.length > 0 && (
               <button className="btn-ghost btn-print" onClick={() => window.print()} aria-label="Vergleich drucken oder als PDF speichern">
-                <span aria-hidden="true">⎙</span> Drucken / PDF
+                Drucken / PDF
               </button>
             )}
           </div>
@@ -704,21 +700,20 @@ export default function App() {
                         const name      = r.label || `Angebot ${offerIdx}`;
                         const aufschlag = !isBestFm && minPerFm ? ((r.perFm - minPerFm) / minPerFm * 100) : 0;
                         const barWidth  = maxPerFm && minPerFm ? ((r.perFm - minPerFm) / (maxPerFm - minPerFm || 1)) * 100 : 0;
-                        const medals    = ["🥇", "🥈", "🥉"];
 
                         return (
                           <tr key={r.id} className={`result-tr${isBestFm ? " best" : ""}`}>
                             <td className="result-td">
                               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                                <span aria-hidden="true" style={{ fontSize: 16 }}>{medals[i] ?? ""}</span>
+                                <span className="rang" aria-hidden="true">{i + 1}.</span>
                                 <span style={{ fontWeight: 600, fontSize: 14 }}>{name}</span>
                                 {r.posCalc.length > 1 && (
                                   <span className="badge b-mix">gemischt</span>
                                 )}
-                                {isBestFm && <span className="badge b-green" aria-label="Günstigstes Angebot">✓ Günstigste</span>}
+                                {isBestFm && <span className="badge b-green" aria-label="Günstigstes Angebot">Günstigstes</span>}
                                 {r.funkWarn.length > 0 && (
                                   <span className="badge b-warn" aria-label={`Achtung: ${r.funkWarn.map(h => h.name).join(', ')} – hoher Funkenflug`}>
-                                    <span aria-hidden="true">⚠</span> Funkenflug
+                                    Funkenflug
                                   </span>
                                 )}
                               </div>
@@ -726,10 +721,7 @@ export default function App() {
                               <div style={{ fontSize: 11, color: "var(--ink3)", marginTop: 4, lineHeight: 1.6 }}>
                                 {r.posCalc.map((p) => (
                                   <div key={p.id}>
-                                    {p.holz ? p.holz.name : "–"}
-                                    {' · '}{fmt(p.fm, 2)} fm
-                                    {' · '}{FEUCHTE[p.feuchte]?.label ?? ""}
-                                    {p.kwh && <> · {Math.round(p.kwh).toLocaleString("de-DE")} kWh</>}
+                                    {[p.holz?.name, `${fmt(p.fm, 2)} fm`, FEUCHTE[p.feuchte]?.label, p.kwh && `${Math.round(p.kwh).toLocaleString("de-DE")} kWh`].filter(Boolean).join(", ")}
                                   </div>
                                 ))}
                               </div>
@@ -746,11 +738,11 @@ export default function App() {
                               )}
                             </td>
                             <td className="result-td mono" style={{ textAlign: "right" }}>
-                              <span style={{ fontWeight: 800, fontSize: 16, color: isBestFm ? "var(--larch)" : "var(--ink)" }}>
+                              <span style={{ fontWeight: 600, fontSize: 16, color: isBestFm ? "var(--larch-d)" : "var(--ink)" }}>
                                 {fmtE(r.perFm)}
                               </span>
                             </td>
-                            <td className="result-td mono" style={{ textAlign: "right", color: r.perKwh ? (isBestKwh ? "var(--larch)" : "var(--ink)") : "var(--ink3)" }}>
+                            <td className="result-td mono" style={{ textAlign: "right", color: r.perKwh ? (isBestKwh ? "var(--larch-d)" : "var(--ink)") : "var(--ink3)" }}>
                               {r.perKwh
                                 ? <><span style={{ fontWeight: 600 }}>{(r.perKwh * 100).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ct</span><span style={{ fontSize: 11, color: "var(--ink3)" }}>/kWh</span></>
                                 : "–"}
@@ -759,7 +751,7 @@ export default function App() {
                               {isBestFm
                                 ? <span className="badge b-green">Referenz</span>
                                 : <div>
-                                    <div style={{ fontSize: 12, color: "var(--larch)", fontWeight: 600 }}>
+                                    <div style={{ fontSize: 12, color: "var(--larch-d)", fontWeight: 600 }}>
                                       <span className="sr-only">Aufschlag gegenüber günstigstem Angebot: </span>
                                       +{fmt(aufschlag, 1)} %
                                     </div>
@@ -775,18 +767,15 @@ export default function App() {
                 </div>
               </div>
               <p className="footnote">
-                Umrechnung: 1 fm = {conv.rm} rm = {conv.srm} srm &nbsp;·&nbsp;
-                Korrekturfaktoren: ofenfertig ×1,00 · trocken ×0,88 · halbtrocken ×0,72 · frisch ×0,60 &nbsp;·&nbsp;
-                Heizwerte lt. Holzarten-Tabelle
+                Umrechnung: 1 fm = {conv.rm.replace(".", ",")} rm = {conv.srm.replace(".", ",")} srm.<br />
+                Korrekturfaktoren: ofenfertig ×1,00, trocken ×0,88, halbtrocken ×0,72, frisch ×0,60.<br />
+                Heizwerte laut Holzarten-Tabelle.
               </p>
             </section>
           )}
 
           {sorted.length === 0 && (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "var(--ink3)" }}>
-              <div style={{ fontSize: 36, marginBottom: 12 }} aria-hidden="true">🪵</div>
-              <div style={{ fontSize: 15, fontWeight: 500 }}>Menge und Preis eingeben um den Vergleich zu starten</div>
-            </div>
+            <p className="leer">Menge und Preis eingeben, um den Vergleich zu starten.</p>
           )}
         </div>
 
@@ -796,7 +785,6 @@ export default function App() {
           <h2 className="sec-title" style={{ marginBottom: 16 }}>Holzarten & Heizwerte</h2>
 
           <div className="callout" role="note" style={{ marginBottom: 20 }}>
-            <span aria-hidden="true" style={{ fontSize: 14, color: "var(--larch)", fontWeight: 700, flexShrink: 0, marginTop: 1 }}>i</span>
             <span>Heizwerte gelten für ofenfertiges Holz (≤ 20 % Holzfeuchte) in kWh pro Festmeter. Frisches Holz hat ca. 35–60 % geringere Energieausbeute und kann den Kamin beschädigen.</span>
           </div>
 
@@ -848,13 +836,15 @@ export default function App() {
                         scope="col"
                         style={{ textAlign: align, cursor: col ? "pointer" : "default", userSelect: "none" }}
                         onClick={col ? () => toggleSort(col) : undefined}
+                        tabIndex={col ? 0 : undefined}
+                        onKeyDown={col ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleSort(col); } } : undefined}
                         aria-sort={col && sortCol === col ? (sortDir === "asc" ? "ascending" : "descending") : undefined}
                         title={col ? `Nach ${label} sortieren` : undefined}
                       >
                         {label}
                         {col && (
-                          <span aria-hidden="true" style={{ marginLeft: 4, opacity: sortCol === col ? 1 : 0.3 }}>
-                            {sortCol === col ? (sortDir === "asc" ? "↑" : "↓") : "↕"}
+                          <span aria-hidden="true" style={{ display: "inline-block", width: "1em", marginLeft: 4 }}>
+                            {sortCol === col && (sortDir === "asc" ? "↑" : "↓")}
                           </span>
                         )}
                       </th>
@@ -884,15 +874,15 @@ export default function App() {
                       const funkClass = h.funkenflug === "Gering" ? "funk-gering" : h.funkenflug === "Mittel" ? "funk-mittel" : "funk-hoch";
                       return (
                         <tr key={h.id}>
-                          <td style={{ fontWeight: 700, color: "var(--ink)", fontSize: 14 }}>
+                          <td style={{ fontWeight: 600, color: "var(--ink)", fontSize: 14 }}>
                             {h.name}
                             {HOLZARTEN_DETAILSEITEN.includes(h.id) && (
-                              <> <a href={`/holzarten/${h.id}/`} style={{ fontSize: 11, fontWeight: 500 }}>Details →</a></>
+                              <> <a href={`/holzarten/${h.id}/`} style={{ fontSize: 11, fontWeight: 500 }}>Details</a></>
                             )}
                           </td>
                           <td><span className={h.typ === "Hartholz" ? "tag-hart" : "tag-weich"}>{h.typ}</span></td>
                           <td>
-                            <span style={{ fontWeight: 700 }}>{h.heizwert.toLocaleString("de-DE")}</span>
+                            <span style={{ fontWeight: 600 }}>{h.heizwert.toLocaleString("de-DE")}</span>
                             <div style={{ height: 3, borderRadius: 1, background: "var(--border)", marginTop: 4, width: 70 }} aria-hidden="true">
                               <div style={{ height: "100%", borderRadius: 1, background: h.typ === "Hartholz" ? "var(--pine)" : "var(--larch)", width: `${(h.heizwert / 2300) * 100}%` }} />
                             </div>
@@ -928,30 +918,30 @@ export default function App() {
               </thead>
               <tbody>
                 <tr>
-                  <td style={{ fontWeight: 700 }}>Ofenfertig</td>
+                  <td style={{ fontWeight: 600 }}>Ofenfertig</td>
                   <td className="mono">≤ 20 %</td>
-                  <td className="mono" style={{ color: "var(--pine)", fontWeight: 700 }}>× 1,00</td>
+                  <td className="mono" style={{ color: "var(--pine)", fontWeight: 600 }}>× 1,00</td>
                   <td style={{ color: "var(--pine)", fontWeight: 600 }}>0 %</td>
                   <td style={{ fontSize: 12 }}>Ideal – volle Energieausbeute, saubere Verbrennung</td>
                 </tr>
                 <tr>
-                  <td style={{ fontWeight: 700 }}>Trocken</td>
+                  <td style={{ fontWeight: 600 }}>Trocken</td>
                   <td className="mono">≤ 25 %</td>
-                  <td className="mono" style={{ color: "var(--larch)", fontWeight: 700 }}>× 0,88</td>
-                  <td style={{ color: "var(--larch)", fontWeight: 600 }}>– 12 %</td>
+                  <td className="mono" style={{ color: "var(--larch-d)", fontWeight: 600 }}>× 0,88</td>
+                  <td style={{ color: "var(--larch-d)", fontWeight: 600 }}>– 12 %</td>
                   <td style={{ fontSize: 12 }}>Noch gut verwendbar, leicht erhöhte Rußbildung</td>
                 </tr>
                 <tr>
-                  <td style={{ fontWeight: 700 }}>Halbtrocken</td>
+                  <td style={{ fontWeight: 600 }}>Halbtrocken</td>
                   <td className="mono">25–35 %</td>
-                  <td className="mono" style={{ color: "var(--larch-d)", fontWeight: 700 }}>× 0,72</td>
+                  <td className="mono" style={{ color: "var(--larch-d)", fontWeight: 600 }}>× 0,72</td>
                   <td style={{ color: "var(--larch-d)", fontWeight: 600 }}>– 28 %</td>
                   <td style={{ fontSize: 12 }}>Typisch nach 1 Jahr Lagerung – erhöhte Rußbildung, nur geschlossene Öfen</td>
                 </tr>
                 <tr>
-                  <td style={{ fontWeight: 700 }}>Frisch</td>
+                  <td style={{ fontWeight: 600 }}>Frisch</td>
                   <td className="mono">&gt; 35 %</td>
-                  <td className="mono" style={{ color: "var(--red-warn)", fontWeight: 700 }}>× 0,60</td>
+                  <td className="mono" style={{ color: "var(--red-warn)", fontWeight: 600 }}>× 0,60</td>
                   <td style={{ color: "var(--red-warn)", fontWeight: 600 }}>– 40 %</td>
                   <td style={{ fontSize: 12 }}>Nicht empfohlen – starke Rußablagerungen, Teerbildung, Schornsteinbrand</td>
                 </tr>
@@ -966,7 +956,6 @@ export default function App() {
           <h2 className="sec-title" style={{ marginBottom: 16 }}>Emissionen & Klima</h2>
 
           <div className="callout" role="note" style={{ marginBottom: 28 }}>
-            <span aria-hidden="true" style={{ fontSize: 14, color: "var(--larch)", fontWeight: 700, flexShrink: 0, marginTop: 1 }}>i</span>
             <span>
               Holz gilt offiziell als <strong>CO₂-neutral</strong> – aber das ist eine Vereinfachung.
               Das beim Verbrennen freigesetzte CO₂ wurde im Baum über <strong>60–100 Jahre</strong> gespeichert
@@ -986,7 +975,7 @@ export default function App() {
           <div className="em-bars" role="img" aria-label="PM2.5-Emissionen nach Holzfeuchte: Ofenfertig 0,15 g/kWh, Trocken 0,36, Halbtrocken 1,10, Frisch 3,00 – 20-mal schlechter">
             {[
               { key: "ofenfertig",  label: "Ofenfertig  (≤ 20 %)",  val: 0.15, color: "var(--pine)" },
-              { key: "trocken",     label: "Trocken     (≤ 25 %)",  val: 0.36, color: "var(--larch)" },
+              { key: "trocken",     label: "Trocken     (≤ 25 %)",  val: 0.36, color: "var(--larch-d)" },
               { key: "halbtrocken", label: "Halbtrocken (25–35 %)", val: 1.10, color: "var(--larch-d)" },
               { key: "frisch",      label: "Frisch      (> 35 %)",  val: 3.00, color: "var(--red-warn)" },
             ].map(({ key, label, val, color }) => (
@@ -995,7 +984,7 @@ export default function App() {
                 <div className="em-bar-track" aria-hidden="true">
                   <div className="em-bar-fill" style={{ transform: `scaleX(${val / 3.00})`, background: color }} />
                 </div>
-                <div className="em-bar-val mono" style={{ color }}>{val.toFixed(2)}&thinsp;g/kWh</div>
+                <div className="em-bar-val mono" style={{ color }}>{fmt(val)}&thinsp;g/kWh</div>
               </div>
             ))}
           </div>
@@ -1017,20 +1006,20 @@ export default function App() {
               </thead>
               <tbody>
                 <tr>
-                  <td style={{ fontWeight: 700 }}>Holz (Kaminofen)</td>
-                  <td className="mono" style={{ fontWeight: 700, color: "var(--larch)" }}>0,360</td>
+                  <td style={{ fontWeight: 600 }}>Holz (Kaminofen)</td>
+                  <td className="mono" style={{ fontWeight: 600, color: "var(--larch-d)" }}>0,360</td>
                   <td><span className="em-tag em-tag--biogen">Biogen</span></td>
                   <td style={{ fontSize: 12 }}>CO₂ im Kreislauf – Rückbindung über 60–100 Jahre Waldwachstum</td>
                 </tr>
                 <tr>
-                  <td style={{ fontWeight: 700 }}>Heizöl</td>
-                  <td className="mono" style={{ fontWeight: 700, color: "var(--larch-d)" }}>0,266</td>
+                  <td style={{ fontWeight: 600 }}>Heizöl</td>
+                  <td className="mono" style={{ fontWeight: 600, color: "var(--larch-d)" }}>0,266</td>
                   <td><span className="em-tag em-tag--fossil">Fossil</span></td>
                   <td style={{ fontSize: 12 }}>Dauerhafter CO₂-Anstieg – kein natürlicher Kreislauf</td>
                 </tr>
                 <tr>
-                  <td style={{ fontWeight: 700 }}>Erdgas</td>
-                  <td className="mono" style={{ fontWeight: 700, color: "var(--ink2)" }}>0,201</td>
+                  <td style={{ fontWeight: 600 }}>Erdgas</td>
+                  <td className="mono" style={{ fontWeight: 600, color: "var(--ink2)" }}>0,201</td>
                   <td><span className="em-tag em-tag--fossil">Fossil</span></td>
                   <td style={{ fontSize: 12 }}>Geringstes CO₂ pro kWh – trotzdem fossile Quelle</td>
                 </tr>
@@ -1064,7 +1053,7 @@ export default function App() {
                       const pm25Color = pm25 > 200 ? "var(--red-warn)" : pm25 > 50 ? "var(--larch-d)" : "var(--pine)";
                       return (
                         <tr key={r.id}>
-                          <td style={{ fontWeight: 700 }}>{name}</td>
+                          <td style={{ fontWeight: 600 }}>{name}</td>
                           <td className="mono">{Math.round(r.totalKwh).toLocaleString("de-DE")}&thinsp;kWh</td>
                           <td className="mono" style={{ color: pm25Color, fontWeight: 600 }}>
                             {fmt(pm25, 0)}&thinsp;g
@@ -1077,7 +1066,7 @@ export default function App() {
                 </table>
               </div>
               <p className="footnote" style={{ marginBottom: 28 }}>
-                PM2.5 nach UBA-Emissionsfaktoren für Kaminöfen · CO₂ biogen = {CO2_PRO_KWH}&thinsp;kg/kWh · Näherungswerte
+                Näherungswerte. PM2.5 nach UBA-Emissionsfaktoren für Kaminöfen, CO₂ biogen = {fmt(CO2_PRO_KWH)}&thinsp;kg/kWh.
               </p>
             </>
           )}
@@ -1104,28 +1093,23 @@ export default function App() {
           <div className="em-tips">
             {[
               {
-                icon: "◈",
                 title: "Nur trockenes Holz verwenden",
                 text: "Holzfeuchte ≤ 20 % (ofenfertig). Nasses Holz erzeugt bis zu 7× mehr Feinstaub, mehr Teer und verschmutzt den Schornstein schneller.",
               },
               {
-                icon: "◉",
                 title: "Moderner, zertifizierter Ofen",
                 text: "Ein Kaminofen nach BImSchV Stufe 2 reduziert PM2.5 gegenüber alten Öfen und offenen Kaminen um ca. 80 %. Investition lohnt sich langfristig.",
               },
               {
-                icon: "≡",
                 title: "Von oben anzünden (Top-down)",
                 text: "Großscheite unten, Anzündholz und Zunder oben. Weniger Qualm in der Anheizphase, schnellere Betriebstemperatur, effizientere Verbrennung.",
               },
               {
-                icon: "▸",
                 title: "Holz richtig lagern",
                 text: "Frisch geschlagenes Holz hat ca. 50 % Wasseranteil. 2–3 Jahre trocken, überdacht und beidseitig belüftet lagern – erst dann ist es ofenfertig.",
               },
-            ].map(({ icon, title, text }) => (
+            ].map(({ title, text }) => (
               <div key={title} className="em-tip">
-                <div className="em-tip-icon" aria-hidden="true">{icon}</div>
                 <div>
                   <div className="em-tip-title">{title}</div>
                   <div className="em-tip-text">{text}</div>
@@ -1161,7 +1145,7 @@ export default function App() {
                 rel="noopener noreferrer sponsored"
                 aria-label="Holzfeuchtemessgeräte auf Amazon ansehen (Affiliate-Link, öffnet in neuem Tab)"
               >
-                Auf Amazon ansehen →
+                Auf Amazon ansehen
               </a>
             </div>
           </div>
@@ -1174,11 +1158,10 @@ export default function App() {
           <h2 className="sec-title" style={{ marginBottom: 16 }}>Lieferanten finden</h2>
 
           <div className="callout" role="note" style={{ marginBottom: 24 }}>
-            <span aria-hidden="true" style={{ fontSize: 14, color: "var(--larch)", fontWeight: 700, flexShrink: 0, marginTop: 1 }}>i</span>
             <span>
               Regionale Anbieter liefern oft günstiger und mit kürzeren Wegen als überregionale Händler.
               <strong> Hervorgehobene Einträge</strong> sind bezahlte Empfehlungen – alle anderen Angaben sind kostenlos und redaktionell gepflegt.
-              Lieferant fehlt? <a href="mailto:hallo@holzpreisvergleich.de" style={{ color: "var(--larch)" }}>Eintrag anfragen</a>.
+              Lieferant fehlt? <a href="mailto:hallo@holzpreisvergleich.de" style={{ color: "var(--larch-d)" }}>Eintrag anfragen</a>.
             </span>
           </div>
 
@@ -1233,8 +1216,7 @@ export default function App() {
 
             if (filtered.length === 0) return (
               <div style={{ textAlign: "center", padding: "40px 0", color: "var(--ink3)" }}>
-                <div style={{ fontSize: 32, marginBottom: 12 }} aria-hidden="true">◭</div>
-                <div style={{ fontSize: 15, fontWeight: 500 }}>Kein Lieferant gefunden</div>
+                                <div style={{ fontSize: 15, fontWeight: 500 }}>Kein Lieferant gefunden</div>
                 <div style={{ fontSize: 13, marginTop: 4 }}>Suchbegriff anpassen oder Filter zurücksetzen</div>
               </div>
             );
@@ -1247,12 +1229,12 @@ export default function App() {
                       <div>
                         <div className="supplier-name">{s.name}</div>
                         <div className="supplier-location">
-                          {s.plz} {s.ort} · {s.region}
+                          {s.plz} {s.ort}, {s.region}
                         </div>
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 5, flexShrink: 0 }}>
                         {s.featured && <span className="badge b-larch">Empfohlen</span>}
-                        {s.zertifiziert && <span className="badge b-green" title="Nachhaltige Forstwirtschaft zertifiziert">✓ Zertifiziert</span>}
+                        {s.zertifiziert && <span className="badge b-green" title="Nachhaltige Forstwirtschaft zertifiziert">Zertifiziert</span>}
                       </div>
                     </div>
 
@@ -1276,7 +1258,7 @@ export default function App() {
                           aria-label={`${s.name} Website öffnen (öffnet in neuem Tab)`}
                           style={{ fontSize: 13, padding: "6px 14px" }}
                         >
-                          Website →
+                          Website
                         </a>
                       )}
                     </div>
@@ -1287,7 +1269,7 @@ export default function App() {
           })()}
 
           <p className="footnote" style={{ marginTop: 20, display: suppliersStatus !== "ok" ? "none" : undefined }}>
-            Alle Angaben ohne Gewähr · Hervorgehobene Einträge sind bezahlte Werbung · Stand: {new Date().getFullYear()}
+            Alle Angaben ohne Gewähr. Hervorgehobene Einträge sind bezahlte Werbung. Stand: {new Date().getFullYear()}
           </p>
 
         </div>
@@ -1295,7 +1277,7 @@ export default function App() {
 
       <footer className="footer" role="contentinfo">
         <div className="footer-inner">
-          <span>© {new Date().getFullYear()} holzpreisvergleich.de · Kein Backend, keine Cookies · Angaben ohne Gewähr</span>
+          <span>© {new Date().getFullYear()} holzpreisvergleich.de, Angaben ohne Gewähr</span>
           <nav className="footer-links" aria-label="Weitere Seiten">
             <a className="footer-link" href="/umrechner/">Umrechner</a>
             <a className="footer-link" href="/holzarten/">Holzarten</a>
@@ -1306,7 +1288,7 @@ export default function App() {
             <button className="footer-link" onClick={() => setModal("impressum")}>Impressum</button>
             <button className="footer-link" onClick={() => setModal("datenschutz")}>Datenschutz</button>
             <a className="kofi-link" href="https://buymeacoffee.com/philsmith91" target="_blank" rel="noopener noreferrer" aria-label="Entwicklung unterstützen (öffnet in neuem Tab)">
-              ☕ Kaffee spendieren
+              Kaffee spendieren
             </a>
           </nav>
         </div>
@@ -1317,7 +1299,6 @@ export default function App() {
         <Modal id="kontakt" title="Kontakt" onClose={closeModal}>
           {formState === "sent" ? (
             <div className="form-success">
-              <div className="form-success-icon" aria-hidden="true">✓</div>
               <div className="form-success-title">Nachricht gesendet!</div>
               <p>Ich melde mich so schnell wie möglich bei Ihnen.</p>
               <button className="btn-ghost" onClick={closeModal}>Schließen</button>
@@ -1411,11 +1392,18 @@ export default function App() {
               Philipp Schmidt, Dachteler Bergstraße 48, 71134 Aidlingen<br />
               E-Mail: <a href="mailto:hallo@holzpreisvergleich.de">hallo@holzpreisvergleich.de</a>
             </p>
-            <h3>2. Grundsatz: keine Datenerhebung</h3>
+            <h3>2. Keine Cookies, Eingaben bleiben im Browser</h3>
             <p>
-              Diese Website verwendet <strong>keine Cookies</strong>, kein Tracking und kein Analytics.
-              Alle Berechnungen finden ausschließlich in Ihrem Browser statt – keine Daten werden
-              an einen Server übertragen oder gespeichert.
+              Diese Website verwendet <strong>keine Cookies</strong>. Alle Berechnungen finden in Ihrem Browser
+              statt. Ihre Eingaben im Rechner werden nicht übertragen oder gespeichert.
+            </p>
+            <h3>Reichweitenmessung mit Umami</h3>
+            <p>
+              Zur Reichweitenmessung nutzt diese Website die Analyse-Software <strong>Umami</strong> unter
+              analytics.withphil.de. Beim Seitenaufruf werden unter anderem aufgerufene Seite, Referrer,
+              Browser, Betriebssystem, Gerätetyp, Bildschirmgröße, Sprache und Herkunftsland erfasst.
+              Die IP-Adresse wird dabei verarbeitet, aber nicht gespeichert. Cookies werden nicht gesetzt.
+              Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Interesse an der Verbesserung des Angebots).
             </p>
             <h3>3. Kontaktformular</h3>
             <p>

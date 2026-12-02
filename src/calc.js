@@ -64,4 +64,13 @@ function berechneErgebnisse(offers, conv) {
   return offers.map(o => berechneAngebot(o, conv));
 }
 
-export { HOLZARTEN, FEUCHTE, berechneAngebot, berechneErgebnisse };
+// Beispiel auf der Startseite: drei Angebote in drei Einheiten
+const beispiel = (id, preis, menge, einheit, holzart) =>
+  ({ id, lieferkosten: "", positionen: [{ id, preis, menge, einheit, holzart, feuchte: "ofenfertig" }] });
+const BEISPIEL = [
+  beispiel("b1", "420", "3", "rm", "buche"),
+  beispiel("b2", "185", "1", "fm", "eiche"),
+  beispiel("b3", "270", "6", "srm", "fichte"),
+];
+
+export { HOLZARTEN, FEUCHTE, BEISPIEL, berechneAngebot, berechneErgebnisse };

@@ -1,6 +1,6 @@
 # HolzpreisVergleich
 
-> Kostenloser Brennholz-Preisrechner: vergleicht Angebote normalisiert auf €/Festmeter und €/kWh, inklusive Lieferkosten, Holzart und Holzfeuchte-Korrektur. Kein Login, kein Tracking, kein Backend.
+> Kostenloser Brennholz-Preisrechner: vergleicht Angebote normalisiert auf €/Festmeter und €/kWh, inklusive Lieferkosten, Holzart und Holzfeuchte-Korrektur. Kein Login, keine Cookies, kein Backend.
 
 ## Seiten
 

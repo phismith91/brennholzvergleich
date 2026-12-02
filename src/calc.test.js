@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { berechneAngebot, berechneErgebnisse } from './calc.js';
+import { BEISPIEL, berechneAngebot, berechneErgebnisse } from './calc.js';
 
 const conv = { rm: '1.4', srm: '2.0' };
 
@@ -124,5 +124,18 @@ describe('berechneErgebnisse', () => {
     expect(results).toHaveLength(2);
     expect(results[0].perFm).toBeCloseTo(100);
     expect(results[1].perFm).toBeCloseTo(200);
+  });
+});
+
+describe('Beispiel auf der Startseite', () => {
+  const r = berechneErgebnisse(BEISPIEL, conv);
+
+  it('rechnet auf 196, 185 und 90 €/fm', () => {
+    expect(r.map(x => Math.round(x.perFm))).toEqual([196, 185, 90]);
+  });
+
+  it('der kleinste Betrag ist pro fm mehr als doppelt so teuer wie die Fichte', () => {
+    const kleinster = [...r].sort((a, b) => a.totalPreis - b.totalPreis)[0];
+    expect(kleinster.perFm).toBeGreaterThan(2 * Math.min(...r.map(x => x.perFm)));
   });
 });
