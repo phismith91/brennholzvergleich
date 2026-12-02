@@ -1397,7 +1397,7 @@ export default function App() {
               Diese Website verwendet <strong>keine Cookies</strong>. Alle Berechnungen finden in Ihrem Browser
               statt. Ihre Eingaben im Rechner werden nicht übertragen oder gespeichert.
             </p>
-            <h3>Reichweitenmessung mit Umami</h3>
+            <h3>3. Reichweitenmessung mit Umami</h3>
             <p>
               Zur Reichweitenmessung nutzt diese Website die Analyse-Software <strong>Umami</strong> unter
               analytics.withphil.de. Beim Seitenaufruf werden unter anderem aufgerufene Seite, Referrer,
@@ -1405,31 +1405,31 @@ export default function App() {
               Die IP-Adresse wird dabei verarbeitet, aber nicht gespeichert. Cookies werden nicht gesetzt.
               Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Interesse an der Verbesserung des Angebots).
             </p>
-            <h3>3. Kontaktformular</h3>
+            <h3>4. Kontaktformular</h3>
             <p>
               Das Kontaktformular wird von <strong>Formspree</strong> (Formspree, Inc., USA) verarbeitet.
               Wenn Sie das Formular absenden, werden Name, E-Mail-Adresse und Nachricht an Formspree
               übermittelt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertragsanbahnung).
               Weitere Informationen: <a href="https://formspree.io/legal/privacy-policy" target="_blank" rel="noopener noreferrer">formspree.io/legal/privacy-policy</a>
             </p>
-            <h3>4. Affiliate-Links (Amazon)</h3>
+            <h3>5. Affiliate-Links (Amazon)</h3>
             <p>
               Diese Website nimmt am Amazon Partnerprogramm teil. Beim Klick auf Affiliate-Links
               werden Sie zu Amazon weitergeleitet. Amazon kann dabei Cookies setzen. Nähere
               Informationen finden Sie in der Datenschutzerklärung von Amazon.
             </p>
-            <h3>5. Externe Links (Lieferanten)</h3>
+            <h3>6. Externe Links (Lieferanten)</h3>
             <p>
               Die verlinkten Lieferanten-Websites sind eigenverantwortliche Angebote Dritter.
               Deren Datenschutzerklärungen gelten beim Besuch dieser Seiten.
             </p>
-            <h3>6. Hosting</h3>
+            <h3>7. Hosting</h3>
             <p>
               Die Website wird bei <strong>GitHub Pages</strong> (GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA) gehostet. Beim Aufruf der Seite wird Ihre
               IP-Adresse im Rahmen der technischen Notwendigkeit verarbeitet und in Server-Logs
               gespeichert (Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO).
             </p>
-            <h3>7. Ihre Rechte</h3>
+            <h3>8. Ihre Rechte</h3>
             <p>
               Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der
               Verarbeitung Ihrer personenbezogenen Daten sowie das Recht auf Datenübertragbarkeit.
